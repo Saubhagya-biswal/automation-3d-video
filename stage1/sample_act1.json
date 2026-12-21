@@ -1,0 +1,80 @@
+{
+  "act_number": 1,
+  "act_title": "बोतल में बंद एक सितारा",
+  "scenes": [
+    {
+      "scene_id": "A1_S01",
+      "duration_seconds": 28.3,
+      "narration_text": "हमसे लगभग पंद्रह करोड़ किलोमीटर दूर, एक आग साढ़े चार अरब सालों से जल रही है। इसके केंद्र का तापमान डेढ़ करोड़ डिग्री सेल्सियस तक पहुँचता है। हर एक सेकंड में, सूरज लगभग साठ करोड़ टन हाइड्रोजन को हीलियम में बदल देता है, और उस द्रव्यमान का एक छोटा-सा हिस्सा शुद्ध ऊर्जा बन जाता है। वही ऊर्जा, इस पल आपके चेहरे पर पड़ रही रोशनी है।",
+      "camera_angle": "cosmic_wide",
+      "visible_components": [
+        "sun_sphere",
+        "particle_fx"
+      ],
+      "visual_mood": "Black void, slow drift toward a roaring orange-white Sun; surface granulation churning; reverent, vast, silent scale."
+    },
+    {
+      "scene_id": "A1_S02",
+      "duration_seconds": 21.9,
+      "narration_text": "सूरज के पास एक गुप्त हथियार है, गुरुत्वाकर्षण। उसका अपना विशाल भार परमाणुओं के नाभिकों को इतनी ज़ोर से दबाता है कि वे आपस में जुड़ जाते हैं। लेकिन धरती पर हमारे पास ऐसा कुछ भी नहीं है। अगर हमें अपना एक सितारा चाहिए, तो हमें प्रकृति को चकमा देना होगा।",
+      "camera_angle": "cosmic_wide",
+      "visible_components": [
+        "sun_sphere",
+        "particle_fx",
+        "text_overlay"
+      ],
+      "visual_mood": "Cut-in to the solar core; glowing nuclei pressed together by inward arrows; deep amber turning to cool blue at the end."
+    },
+    {
+      "scene_id": "A1_S03",
+      "duration_seconds": 27.0,
+      "narration_text": "और इस चकमे का इनाम बहुत बड़ा है। ईंधन है हाइड्रोजन के दो रूप: ड्यूटेरियम, जो साधारण समुद्री पानी से मिलता है, और ट्रिटियम, जिसे लिथियम से बनाया जा सकता है। न कार्बन डाइऑक्साइड, न लंबे समय तक रहने वाला ख़तरनाक रेडियोधर्मी कचरा, और न ही बेकाबू चेन रिएक्शन का डर। अगर कुछ भी गड़बड़ हो, तो यह आग अपने-आप बुझ जाती है।",
+      "camera_angle": "macro_closeup",
+      "visible_components": [
+        "particle_fx",
+        "text_overlay"
+      ],
+      "visual_mood": "Clean dark studio; a single water droplet resolves into glowing deuterium nuclei; calm, hopeful cyan highlights."
+    },
+    {
+      "scene_id": "A1_S04",
+      "duration_seconds": 22.7,
+      "narration_text": "और यह है हमारी कोशिश। इसे टोकामैक कहते हैं, यह नाम एक रूसी शब्द-संक्षेप से आया है, जिसका अर्थ है, चुंबकीय कुंडलियों वाला छल्लेनुमा कक्ष। उन्नीस सौ साठ के दशक के आख़िर में सोवियत वैज्ञानिकों ने इस विचार को सच साबित किया, और तब से यह फ़्यूज़न अनुसंधान की धुरी बना हुआ है।",
+      "camera_angle": "slow_push_in",
+      "visible_components": [
+        "central_solenoid",
+        "vacuum_vessel",
+        "toroidal_field_coils",
+        "poloidal_field_coils"
+      ],
+      "visual_mood": "Reactor emerges from darkness under a single cold rim light; steel and blue coils catch light one by one; mysterious, monumental."
+    },
+    {
+      "scene_id": "A1_S05",
+      "duration_seconds": 25.7,
+      "narration_text": "इसके स्टील के छल्ले के भीतर, इंजीनियर कुछ ऐसा बनाते हैं जिसे आज तक किसी ग्रह ने नहीं थामा। गैस का एक बादल, जिसे लगभग पंद्रह करोड़ डिग्री सेल्सियस तक गर्म किया जाता है, यानी सूरज के केंद्र से दस गुना ज़्यादा गर्म। कोई भी ठोस चीज़ इसे छू नहीं सकती। कोई भी ठोस चीज़ इसके सामने टिक नहीं सकती।",
+      "camera_angle": "wide_orbit",
+      "visible_components": [
+        "central_solenoid",
+        "vacuum_vessel",
+        "toroidal_field_coils",
+        "poloidal_field_coils",
+        "plasma_core"
+      ],
+      "visual_mood": "Slow orbit reveals the cutaway; plasma ignites violet to cyan to white-hot inside the vessel; rising tension, awe."
+    },
+    {
+      "scene_id": "A1_S06",
+      "duration_seconds": 18.4,
+      "narration_text": "तो फिर एक सितारे को बिना छुए कैसे थामा जाए? इसका जवाब है, पूरी तरह चुंबकत्व से बना एक अदृश्य पिंजरा, और इंसान की बनाई सबसे जटिल मशीनों में से एक। इसे समझने के लिए, हमें शुरुआत करनी होगी उस आग से ही।",
+      "camera_angle": "slow_push_in",
+      "visible_components": [
+        "vacuum_vessel",
+        "toroidal_field_coils",
+        "plasma_core",
+        "magnetic_field_lines"
+      ],
+      "visual_mood": "Push through the cutaway as glowing helical field lines trace around the plasma; fade to black on title card; anticipation."
+    }
+  ]
+}

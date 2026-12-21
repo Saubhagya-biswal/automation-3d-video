@@ -1,0 +1,361 @@
+[
+  {
+    "act_number": 1,
+    "checks": [
+      {
+        "scene_id": "A1_S01",
+        "claim": "सूरज के केंद्र का तापमान डेढ़ करोड़ डिग्री सेल्सियस है और हर सेकंड लगभग साठ करोड़ टन हाइड्रोजन हीलियम में बदलती है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "NASA Sun Fact Sheet"
+      },
+      {
+        "scene_id": "A1_S02",
+        "claim": "सूरज में न्यूक्लियर फ़्यूज़न विशाल गुरुत्वाकर्षण के कारण नियंत्रित रहता है, जिसे धरती पर उसी रूप में दोहराना असंभव है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization - Gravitational Confinement"
+      },
+      {
+        "scene_id": "A1_S03",
+        "claim": "एक बाल्टी पानी से सैकड़ों टन कोयले जितनी बिजली बन सकती है।",
+        "verdict": "imprecise",
+        "correction": "एक बाल्टी पानी और एक लैपटॉप की बैटरी जितने लिथियम से कई टन कोयले जितनी बिजली बन सकती है।",
+        "source_hint": "EUROfusion / CCFE Energy Density Metrics"
+      },
+      {
+        "scene_id": "A1_S03",
+        "claim": "फ़्यूज़न में सदियों तक टिकने वाला ख़तरनाक कचरा नहीं बनता और कोई भी ख़राबी आने पर प्रक्रिया अपने आप रुक जाती है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "IAEA Fusion Safety and Radioactive Waste Report"
+      },
+      {
+        "scene_id": "A1_S04",
+        "claim": "टोकामैक रूसी संक्षिप्त नाम है जिसका अर्थ चुंबकीय कॉइल वाला डोनट-नुमा कमरा है, जिसे 1960 के दशक के अंत में सोवियत संघ ने सिद्ध किया।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "T-3 Tokamak Results, Culham Laboratory 1969 / Nature"
+      },
+      {
+        "scene_id": "A1_S05",
+        "claim": "धरती पर फ़्यूज़न के लिए पंद्रह करोड़ डिग्री सेल्सियस तापमान चाहिए, जो सूरज के केंद्र से दस गुना अधिक है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Technical Basis / Tokamak Operating Parameters"
+      }
+    ]
+  },
+  {
+    "act_number": 2,
+    "checks": [
+      {
+        "scene_id": "A2_S01",
+        "claim": "ड्यूटेरियम और ट्रिटियम के संलयन से हीलियम, न्यूट्रॉन और 17.6 MeV ऊर्जा उत्पन्न होती है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization - Physics Basis / Nuclear Data Services (IAEA)"
+      },
+      {
+        "scene_id": "A2_S02",
+        "claim": "धरती पर उसी दर से संलयन कराने के लिए हमें सूरज से दस गुना अधिक (15 करोड़ डिग्री) तापमान चाहिए।",
+        "verdict": "imprecise",
+        "correction": "धरती पर व्यावहारिक स्तर पर संलयन ऊर्जा हासिल करने के लिए, हमें सूरज के कोर से भी दस गुना ज़्यादा, लगभग पंद्रह करोड़ डिग्री का तापमान पैदा करना पड़ता है।",
+        "source_hint": "Wesson, Tokamaks (4th ed.) / Sun core power density (~276 W/m³)"
+      },
+      {
+        "scene_id": "A2_S03",
+        "claim": "पंद्रह करोड़ डिग्री पर पदार्थ पूर्णतः आयनित होकर प्लाज़्मा बन जाता है जिसे चुंबकीय क्षेत्र से मोड़ा जा सकता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Chen, Introduction to Plasma Physics and Controlled Fusion"
+      },
+      {
+        "scene_id": "A2_S04",
+        "claim": "लॉसन ट्रिपल प्रोडक्ट (तापमान, घनत्व और ऊर्जा संवहन समय) का गुणनफल ऊर्जा लाभ तय करता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Lawson, J. D. (1957) Proc. Phys. Soc. B / EUROfusion"
+      },
+      {
+        "scene_id": "A2_S05",
+        "claim": "टंगस्टन या कार्बन जैसी अत्यधिक गर्मी सहने वाली धातुएँ भी पिघलकर भाप बन जाएँगी।",
+        "verdict": "imprecise",
+        "correction": "टंगस्टन जैसी भारी धातुएँ या कार्बन जैसे अत्यधिक ऊष्मा-रोधी पदार्थ भी सीधे संपर्क में आते ही नष्ट हो जाएँगे।",
+        "source_hint": "CRC Handbook of Chemistry and Physics (Carbon is a non-metal and sublimes at low pressures)"
+      },
+      {
+        "scene_id": "A2_S06",
+        "claim": "सीधी नली के खुले सिरों से होने वाले रिसाव को रोकने के लिए उसे मोड़कर डोनट आकार (टोरस) बनाया जाता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Artsimovich, Controlled Thermonuclear Reactions / Tokamak Geometry"
+      }
+    ]
+  },
+  {
+    "act_number": 3,
+    "checks": [
+      {
+        "scene_id": "A3_S01",
+        "claim": "टोकामैक गणितीय और भौतिकीय सिद्धांतों पर आधारित सबसे विशाल और उन्नत चुंबकीय फ़्यूज़न रिएक्टर ढांचा है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization / IAEA Tokamak Database"
+      },
+      {
+        "scene_id": "A3_S02",
+        "claim": "इसकी मुख्य त्रिज्या छह दशमलव दो मीटर और भीतरी त्रिज्या दो मीटर है।",
+        "verdict": "imprecise",
+        "correction": "इसकी दीर्घ त्रिज्या छह दशमलव दो मीटर और लघु त्रिज्या दो मीटर है।",
+        "source_hint": "ITER Technical Baseline / ITER Organization"
+      },
+      {
+        "scene_id": "A3_S02",
+        "claim": "इसके भीतर पृथ्वी के वायुमंडल से लाखों गुना अधिक गहरा निर्वात तैयार किया जाता है",
+        "verdict": "imprecise",
+        "correction": "इसके भीतर पृथ्वी के सामान्य वायुमंडलीय दबाव से खरबों गुना अधिक गहरा निर्वात तैयार किया जाता है,",
+        "source_hint": "ITER Vacuum Vessel Baseline Specifications (Base pressure ~10^-7 to 10^-8 Pa vs atmospheric 10^5 Pa)"
+      },
+      {
+        "scene_id": "A3_S03",
+        "claim": "अट्ठारह विशालकाय चुंबकीय खंभे... डी के आकार में ढले ये चुंबक... नायोबियम और टिन की जटिल मिश्रधातु से बने सुपरकंडक्टिंग तारों से बुना गया है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization (Toroidal Field Coils: 18 D-shaped Nb3Sn coils)"
+      },
+      {
+        "scene_id": "A3_S04",
+        "claim": "अंतरिक्ष की प्राकृतिक ठंड से भी अधिक इस तापमान पर तारों का विद्युत प्रतिरोध पूरी तरह गायब हो जाता है",
+        "verdict": "imprecise",
+        "correction": "अंतरिक्ष के सबसे ठंडे कोनों जैसी इस भीषण ठंड में तारों का विद्युत प्रतिरोध पूरी तरह गायब हो जाता है,",
+        "source_hint": "NASA COBE / WMAP (Deep space Cosmic Microwave Background is ~2.73 K, slightly colder than 4.5 K liquid helium)"
+      },
+      {
+        "scene_id": "A3_S05",
+        "claim": "छह भारी कुंडलों से बना एक सीधा और बेहद ताकतवर चुंबकीय स्तंभ है... प्लाज़्मा के भीतर डेढ़ करोड़ ऐम्पियर तक की विद्युत धारा प्रवाहित करता है",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization (Central Solenoid: 6 modules, induces up to 15 MA plasma current)"
+      },
+      {
+        "scene_id": "A3_S06",
+        "claim": "बाहरी घेरे पर छह क्षैतिज वलय लगाए गए हैं, जिन्हें पोलोइडल फ़ील्ड कॉइल्स कहते हैं... प्लाज़्मा को मनचाहा आकार देते हैं और उसे वेसल की दीवारों से सुरक्षित दूरी पर थामे रखते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Magnet System Specification (6 PF coils for plasma equilibrium and shaping)"
+      },
+      {
+        "scene_id": "A3_S07",
+        "claim": "ऋण दो सौ उनहत्तर डिग्री सेल्सियस पर जमे चुंबक, अपने सीने में पंद्रह करोड़ डिग्री का उबलता हुआ प्लाज़्मा समेटते हैं। महज़ कुछ ही मीटर के फासले पर ब्रह्मांड के दो सबसे चरम तापमान एक साथ अस्तित्व में रहते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Cryostat & Plasma Chamber Thermal Gradient Factsheet"
+      }
+    ]
+  },
+  {
+    "act_number": 4,
+    "checks": [
+      {
+        "scene_id": "A4_S01",
+        "claim": "प्लाज़्मा के आवेशित कण चुंबकीय रेखाओं के चारों ओर चक्कर काटते हैं और सीधी नली के दोनों सिरों से बाहर रिस जाते हैं, जिसे रोकने के लिए बंद छल्ला बनाया गया।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Chen, Introduction to Plasma Physics and Controlled Fusion"
+      },
+      {
+        "scene_id": "A4_S02",
+        "claim": "टोरॉइडल छल्ले में चुंबकीय घनत्व की असमानता से आयन-इलेक्ट्रॉन बहाव होता है और विद्युत क्षेत्र प्लाज़्मा को बाहर दीवार की ओर धकेलता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Wesson, Tokamaks (Oxford University Press)"
+      },
+      {
+        "scene_id": "A4_S03",
+        "claim": "सेंट्रल सोलेनॉइड द्वारा प्रेरित प्लाज़्मा धारा ने एक नया लंबवत चुंबकीय क्षेत्र बनाया।",
+        "verdict": "imprecise",
+        "correction": "इस धारा ने अपने चारों ओर एक नया पोलोइडल चुंबकीय क्षेत्र बनाया।",
+        "source_hint": "ITER Organization - Magnetic Confinement"
+      },
+      {
+        "scene_id": "A4_S04",
+        "claim": "प्लाज़्मा में किंक अस्थिरता, ईएलएम (ELM) विस्फोट और मिलीसेकंड में डिसरप्शन की संभावना बनी रहती है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Physics Basis - Chapter 3: MHD Stability, Disruptions and Transients"
+      },
+      {
+        "scene_id": "A4_S05",
+        "claim": "सेंसर और बाहरी पोलोइडल फील्ड कॉइल्स मिलीसेकंड में प्रतिक्रिया देकर प्लाज़्मा को केंद्र में नियंत्रित रखते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "EUROfusion Tokamak Plasma Control Systems"
+      },
+      {
+        "scene_id": "A4_S06",
+        "claim": "डीप-लर्निंग एआई एल्गोरिदम वास्तविक समय में प्लाज़्मा की अस्थिरताओं को भांपकर चुंबकीय क्षेत्रों को नियंत्रित करते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Degrave et al., Nature (2022) / Seo et al., Nature (2024)"
+      }
+    ]
+  },
+  {
+    "act_number": 5,
+    "checks": [
+      {
+        "scene_id": "A5_S01",
+        "claim": "ओमिक हीटिंग प्लाज़्मा को केवल दो से तीन करोड़ डिग्री सेल्सियस तक ही पहुंचा पाता है क्योंकि तापमान बढ़ने पर प्लाज़्मा का प्रतिरोध घटने लगता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Wesson, Tokamaks (Spitzer resistivity / Ohmic heating limits)"
+      },
+      {
+        "scene_id": "A5_S02",
+        "claim": "फ़्यूज़न शुरू करने के लिए पंद्रह करोड़ डिग्री तापमान चाहिए और न्यूट्रल बीम इंजेक्शन उदासीन कणों को चुंबकीय ढाल के पार भेजकर प्लाज़्मा को गर्म करता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization - Heating Systems (NBI)"
+      },
+      {
+        "scene_id": "A5_S03",
+        "claim": "रेडियो-फ्रीक्वेंसी तरंगें साइक्लोट्रॉन रेज़ोनेंस के सिद्धांत पर चुंबकीय रेखाओं पर घूमते कणों से तालमेल बैठाकर प्लाज़्मा का तापमान बढ़ाती हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Stix, Waves in Plasmas / EUROfusion RF Heating"
+      },
+      {
+        "scene_id": "A5_S04",
+        "claim": "ब्रिटेन के जेट रिएक्टर ने वर्ष दो हज़ार तेईस में उनहत्तर मेगाजूल ऊर्जा पैदा की और शून्य दशमलव सात क्यू हासिल किया था।",
+        "verdict": "imprecise",
+        "correction": "ब्रिटेन के जेट ने दो हज़ार तेईस में उनहत्तर मेगाजूल ऊर्जा का कीर्तिमान बनाया, जबकि शून्य दशमलव छह-सात का चरम क्यू रिकॉर्ड इसने उन्नीस सौ सत्तानवे में कायम किया था।",
+        "source_hint": "EUROfusion JET DTE1 (1997) and DTE3 (2024 press release)"
+      },
+      {
+        "scene_id": "A5_S05",
+        "claim": "ईटर परियोजना का लक्ष्य क्यू बराबर दस है, जिसमें पचास मेगावाट हीटिंग के बदले पांच सौ मेगावाट फ़्यूज़न ऊर्जा पैदा होगी।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization - Facts & Figures"
+      },
+      {
+        "scene_id": "A5_S06",
+        "claim": "क्यू दस होने पर बाहरी हीटिंग बंद होने के बाद भी यह तारा अपनी ऊर्जा से दहकता रहेगा और पूरी तरह आत्मनिर्भर हो जाएगा।",
+        "verdict": "incorrect",
+        "correction": "क्यू दस पर अल्फ़ा कण प्लाज़्मा को अंदर से तपाएंगे और अधिकांश तापन खुद संभाल लेंगे, जिससे बाहरी ऊर्जा पर निर्भरता बहुत कम हो जाएगी।",
+        "source_hint": "Freidberg, Plasma Physics and Fusion Energy (Burning Plasma vs. Ignition distinction)"
+      }
+    ]
+  },
+  {
+    "act_number": 6,
+    "checks": [
+      {
+        "scene_id": "A6_S01",
+        "claim": "फ़्यूज़न की अस्सी प्रतिशत ऊर्जा न्यूट्रॉन कणों के पास होती है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Organization - D-T Fusion Physics (14.1 MeV of 17.6 MeV = 80%)"
+      },
+      {
+        "scene_id": "A6_S01",
+        "claim": "चूंकि इन पर कोई विद्युत आवेश नहीं होता, इसलिए चुंबकीय जाल इन्हें नहीं रोक पाता।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Freidberg, Plasma Physics and Fusion Energy (2007)"
+      },
+      {
+        "scene_id": "A6_S01",
+        "claim": "चौदह मेगा-इलेक्ट्रॉन-वोल्ट की प्रचंड गति से ये न्यूट्रॉन रिएक्टर की दीवारों से टकराते हैं।",
+        "verdict": "imprecise",
+        "correction": "चौदह मेगा-इलेक्ट्रॉन-वोल्ट की प्रचंड गतिज ऊर्जा के साथ ये न्यूट्रॉन रिएक्टर की दीवारों से टकराते हैं।",
+        "source_hint": "Mega-electronvolt (MeV) is a unit of kinetic energy, not velocity (~51,400 km/s). EUROfusion Physics Handbook"
+      },
+      {
+        "scene_id": "A6_S01",
+        "claim": "यहाँ एक विशेष ब्लैंकेट इन्हें सोखकर इनकी गतिज ऊर्जा को तीव्र ऊष्मा में बदल देता है। यही गर्मी पानी को भाप बनाकर टर्बाइनों को घुमाएगी।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Blanket System Technical Overview"
+      },
+      {
+        "scene_id": "A6_S02",
+        "claim": "प्रकृति में ट्रिटियम बेहद दुर्लभ है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "IAEA Tritium Factsheet (half-life 12.32 years)"
+      },
+      {
+        "scene_id": "A6_S02",
+        "claim": "इसलिए ब्लैंकेट की भीतरी परतों में लिथियम धातु रखी जाती है।",
+        "verdict": "imprecise",
+        "correction": "इसलिए ब्लैंकेट की भीतरी परतों में लिथियम युक्त सिरेमिक या मिश्रधातुएं रखी जाती हैं।",
+        "source_hint": "ITER Test Blanket Module (TBM) Program; pure lithium metal poses severe chemical/fire risks, so lithium titanate ceramics or Pb-Li eutectic alloys are used."
+      },
+      {
+        "scene_id": "A6_S02",
+        "claim": "जब तीव्र न्यूट्रॉन लिथियम के परमाणुओं से टकराते हैं, तो नाभिकीय प्रक्रिया से ट्रिटियम पैदा होता है। इस प्रक्रिया को ट्रिटियम ब्रीडिंग कहते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Nuclear fusion breeding reactions: 6Li(n,alpha)T and 7Li(n,n+alpha)T"
+      },
+      {
+        "scene_id": "A6_S03",
+        "claim": "धातुएं कमज़ोर पड़ने लगती हैं और आंतरिक पुर्जे अत्यधिक रेडियोएक्टिव हो जाते हैं। इसलिए वैज्ञानिक ऐसी विशेष मिश्रधातुएं विकसित कर रहे हैं जो दशकों तक इस मार को सह सकें।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "EUROFER97 Reduced Activation Ferritic-Martensitic (RAFM) steels"
+      },
+      {
+        "scene_id": "A6_S03",
+        "claim": "रिएक्टर के रखरखाव का सारा काम विशाल रोबोटिक हाथों और रिमोट हैंडलिंग प्रणालियों द्वारा किया जाएगा, जो मिलीमीटर की सटीकता से पुर्जे बदलते हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Remote Handling System (RHS) specifications"
+      },
+      {
+        "scene_id": "A6_S04",
+        "claim": "फ्रांस में दुनिया के पैंतीस देश मिलकर ईटर का निर्माण कर रहे हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "ITER Agreement (EU [27 member states], China, India, Japan, South Korea, Russia, USA)"
+      },
+      {
+        "scene_id": "A6_S04",
+        "claim": "उच्च-तापमान सुपरकंडक्टरों की बदौलत छोटे और अधिक शक्तिशाली कॉम्पैक्ट टोकामैक भी बनाए जा रहे हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "MIT / Commonwealth Fusion Systems (SPARC) REBCO HTS Magnets (2021)"
+      },
+      {
+        "scene_id": "A6_S04",
+        "claim": "कई देश अब डेमो रिएक्टरों की योजना बना रहे हैं, जो केवल प्रयोग नहीं होंगे, बल्कि वास्तविक बिजली ग्रिड को लगातार सैकड़ों मेगावाट स्वच्छ ऊर्जा प्रदान करेंगे।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "EUROfusion EU DEMO Roadmap (targeting ~300-500 MW net electric output)"
+      },
+      {
+        "scene_id": "A6_S05",
+        "claim": "ईंधन का स्रोत समुद्र का पानी और साधारण लिथियम है, जो लाखों वर्षों के लिए पर्याप्त है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "World Nuclear Association - Fuel resources for Nuclear Fusion (Deuterium from ocean, Lithium crustal abundance)"
+      },
+      {
+        "scene_id": "A6_S05",
+        "claim": "यदि कोई ख़ामी आए, तो प्लाज़्मा कुछ ही सेकंड में खुद-ब-खुद ठंडा होकर शांत हो जाता है।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "IAEA Safety of Fusion Energy (inherent sub-second thermal disruption quenching upon fault)"
+      },
+      {
+        "scene_id": "A6_S06",
+        "claim": "लाखों वर्षों से हमारे पूर्वज रात के आसमान में टिमटिमाते तारों को अचरज से देखते रहे। आज हम केवल सितारों को निहार नहीं रहे, बल्कि उसी खगोलीय आग को धरती पर थामना सीख रहे हैं।",
+        "verdict": "correct",
+        "correction": "",
+        "source_hint": "Astrophysical context of stellar nucleosynthesis vs terrestrial magnetic confinement"
+      }
+    ]
+  }
+]
