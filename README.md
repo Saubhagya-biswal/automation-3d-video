@@ -6,6 +6,34 @@ the reactor, and Blender's video editor assembles the final MP4.
 
 Tested with **Blender 5.3.1** and **Python 3.14** on Windows 11.
 
+## Make the film: one command
+
+```bash
+cd /d/my_automation_projects/automation-3d-video
+python -m pip install -r stage1/requirements.txt
+python make_film.py --test
+python make_film.py
+```
+
+| Command | What you get |
+|---|---|
+| `python make_film.py --test` | `TEST_VIDEO.mp4`: a 20-second sample with voice, music and titles |
+| `python make_film.py` | `FINAL_VIDEO.mp4` (1080p) and `FINAL_SUBTITLES_HINDI.srt` |
+| `python make_film.py --status` | How much of the render is finished |
+
+* Stop any time with **Ctrl+C** and run the same command again: finished frames are kept.
+* It records the free Hindi voice (needs internet), builds the 3D scenes, draws the titles,
+  composes the music, renders, and edits the video.
+* If the graphics driver crashes, it throws away the bad frames and restarts by itself.
+* It keeps Windows awake. Keep the laptop plugged in and the lid open, and close Blender first.
+* Other voice: `python stage1/make_voiceover.py --voice hi-IN-SwaraNeural` (female), then
+  change the default voice in that file.
+* The voice comes from Microsoft Edge's read-aloud service through the unofficial `edge-tts`
+  package. Check Microsoft's terms before earning money from the video, or put your own
+  recordings in `voiceover/`.
+
+Everything below describes the older step-by-step way. You only need it if you want to change something.
+
 > **Which commands do I use?** Section 2 is written for **PowerShell**.
 > If your terminal prompt shows `MINGW64` (**Git Bash**), follow
 > [section 3 — Run with Git Bash](#3-run-with-git-bash-step-by-step) instead.

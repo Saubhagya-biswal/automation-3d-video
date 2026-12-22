@@ -51,12 +51,16 @@ import bpy
 from bpy_extras import anim_utils
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cinematic  # noqa: E402  (look + shot list)
+
 # --------------------------------------------------------------------------- #
 # Settings
 # --------------------------------------------------------------------------- #
 FPS = 24
-SCENE_TAIL_S = 0.4              # breath after each narration line
-ACT_GAP_S = 1.5                 # pause between acts (room for act title cards)
+SCENE_TAIL_S = 0.55             # breath after each narration line
+ACT_GAP_S = 4.5                 # act title card (also before Act I)
+END_HOLD_S = 6.0                # end card after the last line
 STRICT_VISIBILITY = False       # True: also hide vessel/coils/solenoid when a scene omits them
 SUBTITLE_MAX_WORDS = 12
 AUDIO_EXTS = (".wav", ".mp3", ".flac", ".ogg", ".m4a")
@@ -67,7 +71,7 @@ FX_STAGE = Vector((-2500.0, 2500.0, -2500.0))   # dark void no reactor camera lo
 
 REACTOR = {"central_solenoid", "vacuum_vessel", "toroidal_field_coils",
            "poloidal_field_coils", "plasma_core", "magnetic_field_lines"}
-ALL_COMPONENTS = REACTOR | {"sun_sphere", "particle_fx", "text_overlay"}
+ALL_COMPONENTS = REACTOR | {"sun_sphere", "particle_fx", "text_overlay", "hall"}
 CAMERA_PRESETS = {"wide_orbit", "slow_push_in", "cutaway_interior", "top_down", "low_hero",
                   "macro_closeup", "tracking_field_line", "exploded_view", "cosmic_wide"}
 
@@ -138,10 +142,12 @@ def build_timeline(acts, audio_dir):
 
     shots, act_ranges = [], {}
     cur = 1
+    timings = {}
+    if audio_dir and (Path(audio_dir) / "timings.json").exists():
+        timings = json.loads((Path(audio_dir) / "timings.json").read_text(encoding="utf-8"))
     for a_i, act in enumerate(acts):
-        if a_i:
-            cur += round(ACT_GAP_S * FPS)
         act_start = cur
+        cur += round(ACT_GAP_S * FPS)
         for sc in act["scenes"]:
             speech_s = float(sc["duration_seconds"])
             audio = find_audio(audio_dir, sc["scene_id"])
@@ -149,17 +155,64 @@ def build_timeline(acts, audio_dir):
                 strip = se.strips.new_sound(f"VO_{sc['scene_id']}", str(audio),
                                             channel=1 + len(shots) % 2, frame_start=cur)
                 speech_s = strip.frame_final_duration / FPS
+                if sc["scene_id"] in timings:                    # ignore silence after the last word
+                    speech_s = min(speech_s, timings[sc["scene_id"]]["end"] + 0.1)
+                se.strips.remove(strip)                          # only measured; 07 places the sound
             n_frames = max(FPS, round((speech_s + SCENE_TAIL_S) * FPS))
             shots.append({**sc, "act": act["act_number"], "act_title": act.get("act_title", ""),
                           "f0": cur, "f1": cur + n_frames - 1,
                           "speech_frames": round(speech_s * FPS),
+                          "words": timings.get(sc["scene_id"], {}).get("words", []) if audio else [],
                           "audio": str(audio) if audio else ""})
             cur += n_frames
         act_ranges[act["act_number"]] = (act_start, cur - 1)
-    scene.frame_start = 1
-    scene.frame_end = cur - 1
     scene.render.fps = FPS
     return shots, act_ranges
+
+
+def plan_renders(shots, act_ranges, wanted_fps=FPS):
+    """Edit list + list of clips to render.
+    Act III (the assembly) is unique and rendered in full. Elsewhere a camera move that is used
+    several times is rendered once and reused mirrored / reframed, which halves the render time."""
+    subs = [sub for sc in shots for sub in cinematic.plan_subshots(sc)]
+    for a, (start, _) in act_ranges.items():                     # first shot runs under the title card
+        next(s for s in subs if s["act"] == a)["f0"] = start
+    subs[-1]["f1"] += round(END_HOLD_S * FPS)
+
+    clips, cur, uses = [], 1, {}
+    if 3 in act_ranges:
+        for sub in (s for s in subs if s["act"] == 3):
+            n = sub["f1"] - sub["f0"] + 1
+            clips.append({**sub, "f0": cur, "f1": cur + n - 1})
+            sub["src"] = cur
+            cur += n
+    first_master = cur
+    for sub in (s for s in subs if s["act"] != 3):
+        uses.setdefault(sub["move"], []).append(sub)
+    for move, users in uses.items():
+        n = max(u["f1"] - u["f0"] + 1 for u in users)
+        comps = set().union(*(u["visible_components"] for u in users))
+        clips.append({**users[0], "scene_id": f"M_{move}", "act": 0, "f0": cur, "f1": cur + n - 1,
+                      "visible_components": sorted(comps)})
+        for k, u in enumerate(users):
+            u["src"], u["mirror"], u["zoom"] = cur, k % 2 == 1, 1.0 + 0.10 * (k // 2)
+        cur += n
+    edit = [{"scene": s["scene_id"], "act": s["act"], "move": s["move"], "f0": s["f0"], "f1": s["f1"],
+             "src": s["src"], "mirror": s.get("mirror", False), "zoom": s.get("zoom", 1.0)} for s in subs]
+    bpy.context.scene.frame_start = 1
+    bpy.context.scene.frame_end = cur - 1
+    return edit, clips, first_master
+
+
+def bake_modifiers():
+    """Freeze booleans/bevels to plain meshes: saves about 1 s on every rendered frame."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    todo = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.modifiers]
+    new = [(o, bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)) for o in todo]
+    for o, me in new:
+        o.modifiers.clear()
+        o.data = me
+    return len(new)
 
 
 # --------------------------------------------------------------------------- #
@@ -284,7 +337,7 @@ def attach(child, parent):
 
 
 def build_camera(col, sc):
-    plan = camera_plan(sc)
+    plan = cinematic.MOVES[sc["move"]] if "move" in sc else camera_plan(sc)
     pts, tgt0, tgt1, lens, fstop = plan[:5]
     subject = bpy.data.objects.get(plan[5]) if len(plan) > 5 else None
     name = f"SHOT_{sc['scene_id']}"
@@ -330,6 +383,12 @@ def build_camera(col, sc):
     track = cam.constraints.new("TRACK_TO")
     track.target = target
     track.track_axis, track.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
+
+    for ob in (cam, target):                             # steady glide, no stop-start between cuts
+        for fc in anim_utils.action_get_channelbag_for_slot(ob.animation_data.action,
+                                                            ob.animation_data.action_slot).fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
 
     marker = bpy.context.scene.timeline_markers.new(name, frame=f0)
     marker.camera = cam
@@ -402,9 +461,9 @@ def build_fx_rig():
         raise RuntimeError("Run Stage 2 (run_all.py) first - TOKAMAK collection missing.")
     col = get_child_collection(FX_COL, "TOKAMAK")
     meshes = {"p": sphere_mesh("Proton", 0.35), "n": sphere_mesh("Neutron", 0.35)}
-    meshes["p"].materials.append(emissive_material("MAT_Proton", (1.0, 0.18, 0.08), 0.6))
-    meshes["n"].materials.append(emissive_material("MAT_Neutron", (0.45, 0.6, 1.0), 0.3,
-                                                   base=(0.55, 0.6, 0.7)))
+    meshes["p"].materials.append(emissive_material("MAT_Proton", (1.0, 0.10, 0.03), 0.5))
+    meshes["n"].materials.append(emissive_material("MAT_Neutron", (0.10, 0.40, 1.0), 0.35,
+                                                   base=(0.12, 0.30, 0.75)))
     rig = {
         "D": nucleus(col, "FX_Deuterium", 1, 1, meshes),
         "T": nucleus(col, "FX_Tritium", 1, 2, meshes),
@@ -412,17 +471,25 @@ def build_fx_rig():
         "n": nucleus(col, "FX_Neutron", 0, 1, meshes),
     }
     flash_me = sphere_mesh("FusionFlash", 1.0, 4)
-    flash_me.materials.append(emissive_material("MAT_FusionFlash", (1.0, 0.9, 0.7), 6.0))
+    flash_me.materials.append(emissive_material("MAT_FusionFlash", (1.0, 0.55, 0.22), 5.0))
     flash = bpy.data.objects.new("FX_Flash", flash_me)
     flash.visible_shadow = False
     col.objects.link(flash)
     rig["flash"] = flash
     for ob in rig.values():
         ob.location = FX_STAGE
+    for name, off, energy, color in (("FX_Key", (-6, -9, 7), 900, (1.0, 0.75, 0.55)),
+                                     ("FX_Rim", (5, 9, 5), 1800, (0.35, 0.6, 1.0))):
+        data = bpy.data.lights.new(name, "AREA")
+        data.energy, data.size, data.color = energy, 4.0, color
+        lamp = bpy.data.objects.new(name, data)
+        lamp.location = FX_STAGE + Vector(off)
+        lamp.rotation_euler = (-Vector(off)).to_track_quat("-Z", "Y").to_euler()
+        col.objects.link(lamp)
 
     ion_col = get_child_collection(ION_COL, FX_COL)
     ion_me = sphere_mesh("Ion", 0.07, 2)
-    ion_me.materials.append(emissive_material("MAT_Ion", (0.5, 0.95, 1.0), 25.0))
+    ion_me.materials.append(emissive_material("MAT_Ion", (1.0, 0.55, 0.25), 9.0))
     lines = sorted(bpy.data.collections["magnetic_field_lines"].objects, key=lambda o: o.name)
     ions = []
     for k in range(36):
@@ -489,6 +556,9 @@ def visibility_groups(fx_col, ion_col):
     groups["plasma_core"] += [o for o in bpy.data.objects if o.name.startswith("PlasmaLight_")]
     groups["_fx_stage"] = stage + [c for o in stage for c in o.children]
     groups["_ions"] = list(ion_col.objects)
+    groups["hall"] = objs(cinematic.HALL)
+    # lights that belong to the reactor are off in space and particle shots
+    groups["vacuum_vessel"] += [bpy.data.objects[n] for n in ("Key", "Fill", "Rim", "Top") if n in bpy.data.objects]
     return groups
 
 
@@ -497,7 +567,7 @@ def scene_wants(group, comps):
         return "particle_fx" in comps and uses_fx_stage(comps)
     if group == "_ions":
         return "particle_fx" in comps and bool(comps & REACTOR)
-    if not STRICT_VISIBILITY and group in REACTOR - {"plasma_core", "magnetic_field_lines"}:
+    if not STRICT_VISIBILITY and "hall" not in comps and comps & REACTOR and group in REACTOR - {"plasma_core", "magnetic_field_lines"}:
         return True
     return group in comps
 
@@ -566,24 +636,57 @@ def key_mood(shots):
 # --------------------------------------------------------------------------- #
 # Act III retime (reuses 04's functions)
 # --------------------------------------------------------------------------- #
-def retime_assembly(act_ranges):
-    if 3 not in act_ranges:
+def retime_assembly(clips):
+    """Each part flies in while the narrator is talking about it."""
+    act3_clips = [c for c in clips if c["act"] == 3]
+    if not act3_clips:
         print("[05] Act III not in this script - assembly keeps its Stage-2 timing.")
         return False
     path = here().parent / "stage2" / "04_animate_assembly.py"
     spec = importlib.util.spec_from_file_location("anim04", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)                                 # main() not run
-    start, end = act_ranges[3]
-    scale = (end - start + 1) / (210 * FPS)
+    start, end = act3_clips[0]["f0"], act3_clips[-1]["f1"]
+    by_scene = {}
+    for c in act3_clips:
+        f = by_scene.setdefault(c["scene_id"].rsplit("_", 1)[0], {"f0": c["f0"], "f1": c["f1"]})
+        f["f1"] = c["f1"]
+    act3 = list(by_scene.values())
     mod.ACT3_START = start
-    mod.F = lambda s: start + round(s * scale * FPS)
+    if len(act3) == 7:
+        at = [(s["f0"] - 1) / FPS for s in act3]                 # absolute seconds
+        length = [(s["f1"] - s["f0"] + 1) / FPS for s in act3]
+        mod.F = lambda s: 1 + round(s * FPS)
+        mod.TF_FIRST_S, mod.TF_MOVE_S = at[2] + 2.0, 4.0
+        mod.TF_STAGGER_S = (length[2] - 8.0) / 18
+        mod.CS_IN_S, mod.CS_MOVE_S = at[4] + 1.5, 13.0
+        mod.PF_PAIR_START_S, mod.PF_MOVE_S = [at[5] + 2, at[5] + 9, at[5] + 16], 8.0
+        mod.PLASMA_IN_S, mod.PLASMA_MOVE_S = at[6] + 2.0, 7.0
+        mod.LINES_IN_S, mod.LINES_MOVE_S = at[6] + 5.0, 9.0
+        floor_back = act3[6]["f0"]
+    else:
+        scale = (end - start + 1) / (210 * FPS)
+        mod.F = lambda s: start + round(s * scale * FPS)
+        floor_back = end
     mod.animate_tf_coils()
     mod.animate_solenoid()
     mod.animate_pf_coils()
     mod.animate_plasma()
     mod.animate_field_lines()
-    print(f"[05] Act III assembly re-timed to frames {start}-{end} (x{scale:.2f}).")
+    # make room under the machine while the lower rings are apart
+    root = bpy.data.objects.new("Hall_Root", None)
+    bpy.data.collections[cinematic.HALL].objects.link(root)
+    for ob in bpy.data.collections[cinematic.HALL].objects:
+        if ob is not root:
+            ob.parent = root
+    for frame, z in ((start, -13.5), (floor_back, 0.0)):
+        root.location.z = z
+        root.keyframe_insert("location", index=2, frame=frame)
+    for fc in anim_utils.action_get_channelbag_for_slot(root.animation_data.action,
+                                                        root.animation_data.action_slot).fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
+    print(f"[05] Act III assembly timed to the narration, frames {start}-{end}.")
     return True
 
 
@@ -615,6 +718,23 @@ def export_srt(shots, path):
     lines, idx = [], 1
     for sc in shots:
         chunks = subtitle_chunks(sc["narration_text"])
+        if sc["words"]:                                          # exact: times of the spoken words
+            spoken = [w for w in sc["words"] if w[0].strip()]
+            n_all = sum(len(w[0]) for w in spoken)
+            chars = [len(re.sub(r"[^\w\u0900-\u097F]", "", c)) for c in chunks]
+            times, done, k, acc = [], 0, 0, 0
+            for ch in chars:
+                goal = done / max(1, sum(chars)) * n_all
+                while k < len(spoken) - 1 and acc + len(spoken[k][0]) / 2 < goal:
+                    acc += len(spoken[k][0])
+                    k += 1
+                times.append(spoken[k][1])
+                done += ch
+            times.append(sc["speech_frames"] / FPS)
+            for c, t0, t1 in zip(chunks, times, times[1:]):
+                lines += [str(idx), f"{tc(sc['f0'] + t0 * FPS)} --> {tc(sc['f0'] + max(t1, t0 + 0.5) * FPS)}", c, ""]
+                idx += 1
+            continue
         total = sum(len(c.split()) for c in chunks) or 1
         f = sc["f0"]
         span = sc["speech_frames"]
@@ -650,37 +770,46 @@ def main():
     acts = load_acts(args.script)
     shots, act_ranges = build_timeline(acts, args.audio)
 
-    retime_assembly(act_ranges)                     # first: 04 clears object actions
+    edit, clips, _ = plan_renders(shots, act_ranges)
+    cinematic.apply_look()
+    retime_assembly(clips)                          # first: 04 clears object actions
     fx_col, ion_col, rig = build_fx_rig()
     col = reset_shots_collection()
     stage_shots = 0
-    for sc in shots:
+    for sc in clips:
         build_camera(col, sc)
         comps = set(sc["visible_components"])
         if "particle_fx" in comps and uses_fx_stage(comps):
             animate_reaction(rig, sc["f0"], sc["f1"])
             stage_shots += 1
-    key_visibility(shots, visibility_groups(fx_col, ion_col))
-    moods = key_mood(shots)
+    key_visibility(clips, visibility_groups(fx_col, ion_col))
+    baked = bake_modifiers()
 
     scene = bpy.context.scene
-    scene.camera = bpy.data.objects[shots[0]["camera_object"]]
+    scene.camera = bpy.data.objects[clips[0]["camera_object"]]
     scene.frame_set(1)
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    for sc in shots:
+        sc["camera_object"] = f"SHOT_{sc['scene_id']}_1"
     n_subs = export_srt(shots, out / "subtitles_hi.srt")
     export_cue_sheet(shots, out / "cue_sheet.csv")
+    (out / "edit_list.json").write_text(json.dumps(
+        {"fps": FPS, "frames": edit[-1]["f1"], "render_frames": scene.frame_end,
+         "acts": {str(a): {"start": r[0], "title": next(s["act_title"] for s in shots if s["act"] == a)}
+                  for a, r in act_ranges.items()},
+         "scenes": [{"id": s["scene_id"], "act": s["act"], "f0": s["f0"], "speech_end": s["f0"] + s["speech_frames"],
+                     "audio": s["audio"], "words": s["words"]} for s in shots],
+         "shots": edit}, ensure_ascii=False, indent=1), encoding="utf-8")
 
     n_audio = sum(1 for s in shots if s["audio"])
-    total_s = scene.frame_end / FPS
-    print(f"[05] {len(shots)} shots in {len(acts)} act(s), frames 1-{scene.frame_end} "
-          f"({int(total_s // 60)}:{total_s % 60:04.1f}), {n_audio} VO files synced, "
-          f"{stage_shots} fusion-reaction shots, {moods} mood keys, {n_subs} subtitles.")
+    total_s = edit[-1]["f1"] / FPS
+    print(f"[05] Film {int(total_s // 60)}:{total_s % 60:04.1f}, {len(shots)} scenes, {len(edit)} shots, "
+          f"{n_audio} voice files, {n_subs} subtitles.")
+    print(f"[05] To render: {len(clips)} clips, {scene.frame_end} frames (instead of {edit[-1]['f1']}); "
+          f"{baked} objects baked.")
     print(f"[05] Exports -> {out}")
-    for sc in shots:
-        print(f"[05]   {sc['scene_id']:8s} {sc['f0']:>6}-{sc['f1']:<6} {sc['camera_angle']:20s} "
-              f"{','.join(sc['visible_components'])}")
 
     if bpy.app.background and not args.no_save and bpy.data.filepath:
         bpy.ops.wm.save_mainfile()

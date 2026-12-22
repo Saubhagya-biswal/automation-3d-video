@@ -29,8 +29,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 DEFAULT_BLEND = HERE.parent / "stage2" / "tokamak_documentary.blend"
-DEFAULT_STEP = {"final": 1, "fast": 1, "hd720": 1, "preview": 1, "animatic": 6}
-SIZES = {"final": "1920x1080, 64 samples", "fast": "1920x1080, 16 samples",
+DEFAULT_STEP = {"film": 1, "film1080": 1, "final": 1, "fast": 1, "hd720": 1, "preview": 1, "animatic": 6}
+SIZES = {"film": "1600x800, 10 samples", "film1080": "1920x960, 16 samples", "final": "1920x1080, 64 samples", "fast": "1920x1080, 16 samples",
          "hd720": "1280x720, 32 samples", "preview": "960x540, 16 samples",
          "animatic": "576x324, 8 samples"}
 
@@ -82,8 +82,8 @@ def select_ranges(args, tl):
         return [tuple(args.range)]
     if args.scene:
         wanted = set(args.scene)
-        sel = [(f0, f1) for n, _, f0, f1 in shots if n in wanted]
-        missing = wanted - {n for n, *_ in shots}
+        sel = [(f0, f1) for n, _, f0, f1 in shots if n in wanted or n.rsplit("_", 1)[0] in wanted]
+        missing = wanted - {n for n, *_ in shots} - {n.rsplit("_", 1)[0] for n, *_ in shots}
         if missing:
             sys.exit(f"Unknown scene ids: {sorted(missing)}")
         return merge(sel)
@@ -135,13 +135,49 @@ SAVED = re.compile(r"Saved: '(.+?)'")
 TIME = re.compile(r"Time: (\d+):(\d+(?:\.\d+)?)")
 
 
+FRAME = re.compile(r"Rendering frame (\d+)")
+GPU_LOST = "DEVICE_LOST"
+CHUNK = 600                    # a fresh Blender this often: long sessions crash the graphics driver
+FROZEN = 6                     # this many identical pictures in a row = the driver stopped drawing
+MAX_GPU_RETRIES = 5            # restarts in a row without a single new good frame
+
+
+class GpuLost(Exception):
+    """The graphics driver reset: every later frame of this process would be black."""
+    def __init__(self, frame):
+        super().__init__(frame)
+        self.frame = frame
+
+
 def run_blender(cmd, log, on_saved=None):
+    current = None
+    same, last, same_from = 0, None, None
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, encoding="utf-8", errors="replace") as proc:
         try:
             for line in proc.stdout:
                 log.write(line)
+                if GPU_LOST in line:
+                    proc.kill()
+                    proc.wait()
+                    raise GpuLost(current)
+                f = FRAME.search(line)
+                if f:
+                    current = int(f.group(1))
                 m = SAVED.search(line)
+                if m:
+                    try:
+                        size = Path(m.group(1)).stat().st_size
+                    except OSError:
+                        size = None
+                    if size is not None and size == last:
+                        same += 1
+                        if same >= FROZEN:                       # black or frozen pictures
+                            proc.kill()
+                            proc.wait()
+                            raise GpuLost(same_from)
+                    else:
+                        same, last, same_from = 0, size, current
                 if m and on_saved:
                     on_saved(m.group(1))
                 elif "Error" in line and "Shadow buffer" not in line:
@@ -184,12 +220,35 @@ def render(args, tl, ranges):
 
     with (out / "render_log.txt").open("a", encoding="utf-8") as log:
         log.write(f"\n===== {time.ctime()} quality={args.quality} ranges={ranges} step={args.step}\n")
-        for a, b in ranges:
+        span = CHUNK * args.step
+        for a, b in [(x, min(x + span - 1, b)) for a, b in ranges for x in range(a, b + 1, span)]:
+            if not any(not frame_path(out, f).exists() for f in range(a, b + 1, args.step)):
+                continue
             cmd = [args.blender, "-b", str(args.blend), "-P", str(HERE / "render_setup.py"),
                    "-s", str(a), "-e", str(b), "-j", str(args.step), "-a",
                    "--", "--out", str(out), "--quality", args.quality]
-            state["last"] = time.time()
-            code = run_blender(cmd, log, saved)
+            failures = 0
+            while True:
+                done_before, started = state["done"], time.time()
+                state["last"] = started
+                try:
+                    code = run_blender(cmd, log, saved)
+                    break
+                except GpuLost as e:
+                    # Discard frames this run wrote from the crash onwards (black/garbled).
+                    first_bad = e.frame if e.frame is not None else a
+                    for f in range(first_bad, b + 1, args.step):
+                        p = frame_path(out, f)
+                        if p.exists() and p.stat().st_mtime >= started:
+                            p.unlink()
+                    failures = 1 if state["done"] > done_before else failures + 1
+                    if failures > MAX_GPU_RETRIES:
+                        sys.exit("\nThe graphics driver keeps crashing. Restart the PC, update the "
+                                 "graphics driver, then run the same command to resume.")
+                    print(f"\n  Graphics driver crashed at frame {first_bad}; restarting Blender in 15 s "
+                          "(good frames are kept)")
+                    time.sleep(15)
+                    clean_and_count(out, [(a, b)], args.step)
             if code != 0:
                 print(f"\nBlender exited with code {code}; see {out / 'render_log.txt'}. "
                       "Re-run to resume.")

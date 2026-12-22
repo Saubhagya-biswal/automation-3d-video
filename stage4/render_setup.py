@@ -13,6 +13,8 @@ import bpy
 
 QUALITY = {
     #            resolution %  EEVEE samples  Cycles samples  fixed size (None = scene size)
+    "film":     (100,          10,            64,             (1600, 800)),   # wide 2:1 picture, one night
+    "film1080": (100,          16,            64,             (1920, 960)),   # sharper, about twice as long
     "final":    (100,          64,            256,            None),
     "fast":     (100,          16,            64,             None),          # 1080p, fewer samples
     "hd720":    (100,          32,            128,            (1280, 720)),   # 720p HD

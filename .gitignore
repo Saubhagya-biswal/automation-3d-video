@@ -38,3 +38,9 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# make_film.py output
+voiceover/
+stage3/film.blend
+stage3/film.stamp
+stage3/make_film.log
